@@ -24,9 +24,9 @@ public record AppConfig(
 
 public static class DataService
 {
-    private static readonly string ConfigPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "MoviePosterTool_config.json"
+private static readonly string ConfigPath = Path.Combine(
+        AppDomain.CurrentDomain.BaseDirectory,
+        "config.json"
     );
 
     public static async Task<AppConfig> LoadConfigAsync()
