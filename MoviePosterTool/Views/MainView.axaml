@@ -14,7 +14,10 @@
   </Design.DataContext>
 
   <Grid ColumnDefinitions="300, *" RowDefinitions="Auto, 8*, *">
-    <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="搜索电影..." Margin="10"/>
+    <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="10" Spacing="10">
+      <TextBox Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="搜索电影..." Width="200"/>
+      <Button Command="{Binding SearchCommand}" Content="搜索" Width="60"/>
+    </StackPanel>
     <ListBox Grid.Row="1" Grid.Column="0" ItemsSource="{Binding Movies}" SelectedItem="{Binding SelectedMovie}" Margin="10">
     <ListBox.ItemTemplate>
         <DataTemplate x:DataType="services:TmdbService+MovieSearchResult">

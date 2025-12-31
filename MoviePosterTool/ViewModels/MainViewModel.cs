@@ -61,20 +61,36 @@ public partial class MainViewModel : ViewModelBase
 {
     private readonly TmdbService _tmdbService;
     private AppConfig _config;
-    private readonly ILogger<MainViewModel> _logger;
+    private readonly ILogger<MainViewModel>? _logger;
 
     public MainViewModel(IServiceProvider serviceProvider)
     {
-        _config = DataService.LoadConfigAsync().Result;
-        _tmdbService = new TmdbService(_config.setting.api_key);
-        WatchedMovies = new List<MovieDetailItem>(_config.WatchedMovies);
-
         // 初始化日志记录器实例（如果可用）
         _logger = serviceProvider.GetService<ILogger<MainViewModel>>();
         
-        // 记录初始化信息（如果日志器可用）
-        _logger?.LogInformation("MainViewModel 初始化成功");
-        _logger?.LogInformation($"配置文件路径: {AppDomain.CurrentDomain.BaseDirectory}");
+        try
+        {
+            // 使用GetAwaiter().GetResult()替代.Result，避免死锁
+            _config = DataService.LoadConfigAsync().GetAwaiter().GetResult();
+            _tmdbService = new TmdbService(_config.setting.api_key);
+            WatchedMovies = new List<MovieDetailItem>(_config.WatchedMovies);
+            
+            // 记录初始化信息（如果日志器可用）
+            _logger?.LogInformation("MainViewModel 初始化成功");
+            _logger?.LogInformation($"配置文件路径: {AppDomain.CurrentDomain.BaseDirectory}");
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "MainViewModel 初始化失败");
+            // 使用默认配置
+            _config = new AppConfig(
+                new ConfigSetting("zh-CN", ""),
+                new List<MovieDetailList>(),
+                new List<MovieDetailItem>()
+            );
+            _tmdbService = new TmdbService("");
+            WatchedMovies = new List<MovieDetailItem>();
+        }
     }
 
     [ObservableProperty]
