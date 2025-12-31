@@ -69,13 +69,12 @@ public partial class MainViewModel : ViewModelBase
         _tmdbService = new TmdbService(_config.setting.api_key);
         WatchedMovies = new List<MovieDetailItem>(_config.WatchedMovies);
 
-        // 初始化日志记录器实例
+        // 初始化日志记录器实例（如果可用）
         _logger = serviceProvider.GetService<ILogger<MainViewModel>>();
-        if (_logger == null) throw new ArgumentNullException(nameof(_logger));
         
-        // 记录初始化信息
-        _logger.LogInformation("MainViewModel 初始化成功");
-        _logger.LogInformation($"配置文件路径: {AppDomain.CurrentDomain.BaseDirectory}");
+        // 记录初始化信息（如果日志器可用）
+        _logger?.LogInformation("MainViewModel 初始化成功");
+        _logger?.LogInformation($"配置文件路径: {AppDomain.CurrentDomain.BaseDirectory}");
     }
 
     [ObservableProperty]

@@ -26,7 +26,7 @@ public partial class App : Application
         // 创建服务集合
         var services = new ServiceCollection();
         
-        // 添加基本的日志记录服务
+        // 添加基本的日志记录服务（不添加具体提供者，让日志系统使用默认配置）
         services.AddLogging();
         
         // 构建服务提供者
