@@ -6,6 +6,7 @@ using System.IO;
 using System;
 using MoviePosterTool.Services;
 using CommunityToolkit.Mvvm.Input;
+using SkiaSharp;
 
 namespace MoviePosterTool.ViewModels;
 
@@ -81,5 +82,122 @@ public partial class MainViewModel : ViewModelBase
     {
         var detail = await _tmdbService.GetMovieDetailsAsync(movieId);
         SelectedMovieDetail = detail;
+    }
+}
+
+public enum TemplateType
+{
+    Classic,
+    Modern,
+    Minimalist
+}
+
+public class PosterElement
+{
+    public float X { get; set; }
+    public float Y { get; set; }
+    public string Text { get; set; } = string.Empty;
+    public string FontFamily { get; set; } = "Arial";
+    public float FontSize { get; set; } = 12;
+}
+
+public class PosterRenderer
+{
+    public void RenderPoster(SKCanvas canvas, string mode, object config)
+    {
+        if (mode == "template")
+        {
+            RenderTemplate(canvas, (TemplateType)config);
+        }
+        else if (mode == "edit")
+        {
+            RenderEditMode(canvas, (List<PosterElement>)config);
+        }
+    }
+
+    private void RenderTemplate(SKCanvas canvas, TemplateType templateType)
+    {
+        switch (templateType)
+        {
+            case TemplateType.Classic:
+                DrawClassicTemplate(canvas);
+                break;
+            case TemplateType.Modern:
+                DrawModernTemplate(canvas);
+                break;
+            case TemplateType.Minimalist:
+                DrawMinimalistTemplate(canvas);
+                break;
+        }
+    }
+
+    private void DrawClassicTemplate(SKCanvas canvas)
+    {
+        canvas.Clear(SKColors.White);
+        using var typeface = SKTypeface.FromFamilyName("Arial");
+        using var font = new SKFont(typeface, 48);
+        using var paint = new SKPaint
+        {
+            Color = SKColors.Black,
+            IsAntialias = true
+        };
+        canvas.DrawText("Classic Template", 50, 100, SKTextAlign.Left, font, paint);
+    }
+
+    private void DrawModernTemplate(SKCanvas canvas)
+    {
+        canvas.Clear(SKColors.White);
+        using var typeface = SKTypeface.FromFamilyName("Arial");
+        using var font = new SKFont(typeface, 36);
+        using var paint = new SKPaint
+        {
+            Color = SKColors.DarkSlateGray,
+            IsAntialias = true
+        };
+        canvas.DrawText("Modern Template", 50, 100, SKTextAlign.Left, font, paint);
+    }
+
+    private void DrawMinimalistTemplate(SKCanvas canvas)
+    {
+        canvas.Clear(SKColors.White);
+        using var typeface = SKTypeface.FromFamilyName("Arial");
+        using var font = new SKFont(typeface, 24);
+        using var paint = new SKPaint
+        {
+            Color = SKColors.DimGray,
+            IsAntialias = true
+        };
+        canvas.DrawText("Minimalist", 50, 100, SKTextAlign.Left, font, paint);
+    }
+
+    private void RenderEditMode(SKCanvas canvas, List<PosterElement> elements)
+    {
+        canvas.Clear(SKColors.White);
+        foreach (var element in elements)
+        {
+            using var typeface = SKTypeface.FromFamilyName(element.FontFamily);
+            using var font = new SKFont(typeface, element.FontSize);
+            using var paint = new SKPaint
+            {
+                Color = SKColors.Black,
+                IsAntialias = true
+            };
+            canvas.DrawText(element.Text, element.X, element.Y, SKTextAlign.Left, font, paint);
+        }
+    }
+
+    public void ExportToPng(string filePath, int width, int height, string mode, object config)
+    {
+        var info = new SKImageInfo(width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+        using (var surface = SKSurface.Create(info))
+        {
+            var canvas = surface.Canvas;
+            RenderPoster(canvas, mode, config);
+            using (var image = surface.Snapshot())
+            using (var data = image.Encode(SKEncodedImageFormat.Png, 100))
+            {
+                File.WriteAllBytes(filePath, data.ToArray());
+            }
+        }
     }
 }

@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:MoviePosterTool.ViewModels"
+             xmlns:services="using:MoviePosterTool.Services"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="MoviePosterTool.Views.MainView"
              x:DataType="vm:MainViewModel">
@@ -13,13 +14,13 @@
   </Design.DataContext>
 
   <Grid ColumnDefinitions="300, *" RowDefinitions="Auto, *">
-    <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SearchQuery, Mode=TwoWay}" PlaceholderText="搜索电影..." Margin="10"/>
-    <ListBox Grid.Row="1" Grid.Column="0" Items="{Binding Movies}" SelectedItem="{Binding SelectedMovie}" Margin="10">
-      <ListBox.ItemTemplate>
-        <DataTemplate>
+    <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="搜索电影..." Margin="10"/>
+    <ListBox Grid.Row="1" Grid.Column="0" ItemsSource="{Binding Movies}" SelectedItem="{Binding SelectedMovie}" Margin="10">
+    <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="services:TmdbService+MovieSearchResult">
           <TextBlock Text="{Binding Title}" Margin="5"/>
         </DataTemplate>
-      </ListBox.ItemTemplate>
+    </ListBox.ItemTemplate>
     </ListBox>
     <Image Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Source="{Binding SelectedMovieDetail.PosterLocalPath}" Stretch="Uniform" Margin="10"/>
   </Grid>

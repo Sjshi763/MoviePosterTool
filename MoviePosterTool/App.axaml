@@ -9,10 +9,11 @@
         <local:ViewLocator/>
     </Application.DataTemplates>
 
-    <Application.Styles>
-        <FluentTheme />
-        <Style Selector="*">
-            <Setter Property="FontFamily" Value="avares://MoviePosterTool/Assets/fonts/CustomFont.ttf#CustomFont" />
-        </Style>
-    </Application.Styles>
+        <Application.Styles>
+            <FluentTheme>
+                <FluentTheme.Resources>
+                    <FontFamily x:Key="SystemFontFamily">avares://MoviePosterTool/Assets/fonts/CustomFont.ttf#CustomFont</FontFamily>
+                </FluentTheme.Resources>
+            </FluentTheme>
+        </Application.Styles>
 </Application>

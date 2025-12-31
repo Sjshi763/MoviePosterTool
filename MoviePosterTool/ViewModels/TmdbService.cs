@@ -31,8 +31,8 @@ namespace MoviePosterTool.Services
             response.EnsureSuccessStatusCode();
             
             var json = await response.Content.ReadAsStringAsync();
-            var result = JsonSerializer.Deserialize<SearchResponse>(json);
-            return result?.Results ?? new List<MovieSearchResult>();
+            var result = JsonSerializer.Deserialize<SearchResponse>(json) ?? new SearchResponse();
+            return result.Results;
         }
 
         public async Task<MovieDetail> GetMovieDetailsAsync(int movieId)
@@ -43,7 +43,14 @@ namespace MoviePosterTool.Services
             response.EnsureSuccessStatusCode();
             
             var json = await response.Content.ReadAsStringAsync();
-            var detail = JsonSerializer.Deserialize<MovieDetail>(json);
+            var detail = JsonSerializer.Deserialize<MovieDetail>(json) ?? new MovieDetail
+            {
+                Id = 0,
+                Title = string.Empty,
+                PosterPath = string.Empty,
+                Overview = string.Empty,
+                PosterLocalPath = string.Empty
+            };
             
             if (!string.IsNullOrEmpty(detail?.PosterPath))
             {
