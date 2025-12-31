@@ -11,5 +11,8 @@
 
     <Application.Styles>
         <FluentTheme />
+        <Style Selector="*">
+            <Setter Property="FontFamily" Value="avares://MoviePosterTool/Assets/fonts/CustomFont.ttf#CustomFont" />
+        </Style>
     </Application.Styles>
 </Application>

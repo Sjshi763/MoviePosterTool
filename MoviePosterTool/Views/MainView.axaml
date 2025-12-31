@@ -12,5 +12,15 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+  <Grid ColumnDefinitions="300, *" RowDefinitions="Auto, *">
+    <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SearchQuery, Mode=TwoWay}" PlaceholderText="搜索电影..." Margin="10"/>
+    <ListBox Grid.Row="1" Grid.Column="0" Items="{Binding Movies}" SelectedItem="{Binding SelectedMovie}" Margin="10">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="{Binding Title}" Margin="5"/>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Image Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Source="{Binding SelectedMovieDetail.PosterLocalPath}" Stretch="Uniform" Margin="10"/>
+  </Grid>
 </UserControl>

@@ -4,6 +4,8 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.IO;
 using System;
+using MoviePosterTool.Services;
+using CommunityToolkit.Mvvm.Input;
 
 namespace MoviePosterTool.ViewModels;
 
@@ -44,6 +46,40 @@ public static class DataService
 
 public partial class MainViewModel : ViewModelBase
 {
+    private readonly TmdbService _tmdbService = new();
+
     [ObservableProperty]
-    private string _greeting = "Welcome to Avalonia!";
+    private string _searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private List<TmdbService.MovieSearchResult> _movies = new();
+
+    [ObservableProperty]
+    private TmdbService.MovieSearchResult? _selectedMovie;
+
+    [ObservableProperty]
+    private TmdbService.MovieDetail? _selectedMovieDetail;
+
+    [RelayCommand]
+    private async Task Search()
+    {
+        if (!string.IsNullOrWhiteSpace(SearchQuery))
+        {
+            Movies = await _tmdbService.SearchMoviesAsync(SearchQuery);
+        }
+    }
+
+    partial void OnSelectedMovieChanged(TmdbService.MovieSearchResult? oldValue, TmdbService.MovieSearchResult? newValue)
+    {
+        if (newValue != null)
+        {
+            _ = LoadMovieDetailAsync(newValue.Id);
+        }
+    }
+
+    private async Task LoadMovieDetailAsync(int movieId)
+    {
+        var detail = await _tmdbService.GetMovieDetailsAsync(movieId);
+        SelectedMovieDetail = detail;
+    }
 }
