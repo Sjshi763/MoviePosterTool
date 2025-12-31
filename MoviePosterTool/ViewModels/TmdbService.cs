@@ -17,9 +17,17 @@ namespace MoviePosterTool.Services
             "MoviePosterTool", "Posters"
         );
 
-        public TmdbService()
+        public TmdbService(string? proxyUrl = null)
         {
-            _httpClient = new HttpClient();
+            var handler = new HttpClientHandler();
+            // 使用传入的代理URL或检查环境变量
+            var finalProxyUrl = proxyUrl ?? Environment.GetEnvironmentVariable("HTTP_PROXY") ?? Environment.GetEnvironmentVariable("http_proxy");
+            if (Uri.TryCreate(finalProxyUrl, UriKind.Absolute, out Uri? proxyUri))
+            {
+                handler.Proxy = new System.Net.WebProxy(proxyUri);
+                handler.UseProxy = true;
+            }
+            _httpClient = new HttpClient(handler);
             Directory.CreateDirectory(_cacheDir); // 运行时创建缓存目录（符合"不创建项目文件夹"要求）
         }
 

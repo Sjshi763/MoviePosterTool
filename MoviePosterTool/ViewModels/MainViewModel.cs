@@ -12,7 +12,7 @@ namespace MoviePosterTool.ViewModels;
 
 public record MovieDetail(string Director, int Year, string Country);
 
-public record Setting(string Theme, bool AutoUpdate);
+public record Setting(string Theme, bool AutoUpdate, string? ProxyUrl = null);
 
 public record AppConfig(
     Setting setting,
@@ -47,7 +47,13 @@ public static class DataService
 
 public partial class MainViewModel : ViewModelBase
 {
-    private readonly TmdbService _tmdbService = new();
+    private readonly TmdbService _tmdbService;
+
+    public MainViewModel()
+    {
+        var config = DataService.LoadConfigAsync().Result;
+        _tmdbService = new TmdbService(config.setting.ProxyUrl);
+    }
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
