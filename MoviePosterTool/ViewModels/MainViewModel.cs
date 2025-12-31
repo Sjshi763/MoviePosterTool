@@ -1,4 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -24,22 +26,28 @@ public record AppConfig(
 
 public static class DataService
 {
-private static readonly string ConfigPath = Path.Combine(
+    private static readonly string ConfigPath = Path.Combine(
         AppDomain.CurrentDomain.BaseDirectory,
         "config.json"
     );
 
     public static async Task<AppConfig> LoadConfigAsync()
     {
-if (!File.Exists(ConfigPath)) return new AppConfig(
-            new ConfigSetting("zh-CN", ""),
-            new List<MovieDetailList>(),
-            new List<MovieDetailItem>()
-        );
-        
+        if (!File.Exists(ConfigPath))
+        {
+            var defaultConfig = new AppConfig(
+                new ConfigSetting("zh-CN", ""),
+                new List<MovieDetailList>(),
+                new List<MovieDetailItem>()
+            );
+            // 自动保存默认配置
+            await SaveConfigAsync(defaultConfig);
+            return defaultConfig;
+        }
+
         await using var stream = File.OpenRead(ConfigPath);
-        return await JsonSerializer.DeserializeAsync<AppConfig>(stream) 
-?? new AppConfig(new ConfigSetting("zh-CN", "主人的TMDB密钥喵"), new List<MovieDetailList>(), new List<MovieDetailItem>());
+        return await JsonSerializer.DeserializeAsync<AppConfig>(stream)
+            ?? new AppConfig(new ConfigSetting("zh-CN", "主人的TMDB密钥喵"), new List<MovieDetailList>(), new List<MovieDetailItem>());
     }
 
     public static async Task SaveConfigAsync(AppConfig config)
@@ -53,12 +61,21 @@ public partial class MainViewModel : ViewModelBase
 {
     private readonly TmdbService _tmdbService;
     private AppConfig _config;
+    private readonly ILogger<MainViewModel> _logger;
 
-public MainViewModel()
+    public MainViewModel(IServiceProvider serviceProvider)
     {
         _config = DataService.LoadConfigAsync().Result;
         _tmdbService = new TmdbService(_config.setting.api_key);
         WatchedMovies = new List<MovieDetailItem>(_config.WatchedMovies);
+
+        // 初始化日志记录器实例
+        _logger = serviceProvider.GetService<ILogger<MainViewModel>>();
+        if (_logger == null) throw new ArgumentNullException(nameof(_logger));
+        
+        // 记录初始化信息
+        _logger.LogInformation("MainViewModel 初始化成功");
+        _logger.LogInformation($"配置文件路径: {AppDomain.CurrentDomain.BaseDirectory}");
     }
 
     [ObservableProperty]
@@ -70,10 +87,10 @@ public MainViewModel()
     [ObservableProperty]
     private TmdbService.MovieSearchResult? _selectedMovie;
 
-[ObservableProperty]
+    [ObservableProperty]
     private TmdbService.MovieDetail? _selectedMovieDetail;
 
-[ObservableProperty]
+    [ObservableProperty]
     private List<MovieDetailItem> _watchedMovies = new();
 
     [RelayCommand]
@@ -90,7 +107,7 @@ public MainViewModel()
         }
     }
 
-[RelayCommand]
+    [RelayCommand]
     private async Task Search()
     {
         if (!string.IsNullOrWhiteSpace(SearchQuery))
