@@ -10,13 +10,15 @@ using SkiaSharp;
 
 namespace MoviePosterTool.ViewModels;
 
-public record MovieDetail(string Director, int Year, string Country);
+public record MovieDetailItem(string tmdb_id, string Join_date);
 
-public record Setting(string Theme, bool AutoUpdate, string? ProxyUrl = null);
+public record MovieDetailList(string 电影名字, List<MovieDetailItem> items);
+
+public record ConfigSetting(string language, string api_key);
 
 public record AppConfig(
-    Setting setting,
-    List<Dictionary<string, MovieDetail>> Film_and_television
+    ConfigSetting setting,
+    List<MovieDetailList> Film_and_television
 );
 
 public static class DataService
@@ -29,13 +31,13 @@ public static class DataService
     public static async Task<AppConfig> LoadConfigAsync()
     {
         if (!File.Exists(ConfigPath)) return new AppConfig(
-            new Setting("Light", true),
-            new List<Dictionary<string, MovieDetail>>()
+            new ConfigSetting("zh-CN", "主人的TMDB密钥喵"),
+            new List<MovieDetailList>()
         );
         
         await using var stream = File.OpenRead(ConfigPath);
         return await JsonSerializer.DeserializeAsync<AppConfig>(stream) 
-            ?? new AppConfig(new Setting("Light", true), new List<Dictionary<string, MovieDetail>>());
+            ?? new AppConfig(new ConfigSetting("zh-CN", "主人的TMDB密钥喵"), new List<MovieDetailList>());
     }
 
     public static async Task SaveConfigAsync(AppConfig config)
@@ -52,7 +54,7 @@ public partial class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         var config = DataService.LoadConfigAsync().Result;
-        _tmdbService = new TmdbService(config.setting.ProxyUrl);
+        _tmdbService = new TmdbService();
     }
 
     [ObservableProperty]
