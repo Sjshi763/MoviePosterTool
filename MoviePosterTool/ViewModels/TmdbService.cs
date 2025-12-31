@@ -35,7 +35,7 @@ namespace MoviePosterTool.Services
                 throw new Exception("API密钥为空，请检查配置文件");
             }
 
-            var url = $"{BaseUrl}/search/movie?api_key={_apiKey}&query={Uri.EscapeDataString(query)}&language=zh-CN";
+            var url = $"{BaseUrl}/search/movie?api_key={_apiKey}&query={Uri.EscapeDataString(query)}";
             var response = await _httpClient.GetAsync(url);
             
             var json = await response.Content.ReadAsStringAsync();
@@ -45,7 +45,10 @@ namespace MoviePosterTool.Services
                 throw new Exception($"API请求失败: {response.StatusCode} - {json}");
             }
             
-            var result = JsonSerializer.Deserialize<SearchResponse>(json);
+            var result = JsonSerializer.Deserialize<SearchResponse>(json, new JsonSerializerOptions 
+            { 
+                PropertyNameCaseInsensitive = true 
+            });
             
             if (result?.Results == null || result.Results.Count == 0)
             {
