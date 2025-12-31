@@ -108,6 +108,9 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private List<MovieDetailItem> _watchedMovies = new();
 
+    [ObservableProperty]
+    private string _searchMessage = string.Empty;
+
     [RelayCommand]
     private async Task AddToWatched(TmdbService.MovieSearchResult movie)
     {
@@ -125,9 +128,32 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task Search()
     {
-        if (!string.IsNullOrWhiteSpace(SearchQuery))
+        if (string.IsNullOrWhiteSpace(SearchQuery))
         {
+            SearchMessage = "请输入搜索关键词喵~";
+            return;
+        }
+
+        try
+        {
+            _logger?.LogInformation($"开始搜索: {SearchQuery}");
             Movies = await _tmdbService.SearchMoviesAsync(SearchQuery);
+            
+            if (Movies.Count == 0)
+            {
+                SearchMessage = $"没有找到关于{SearchQuery}的电影喵~";
+            }
+            else
+            {
+                SearchMessage = $"找到 {Movies.Count} 部电影喵！";
+                _logger?.LogInformation($"搜索成功，找到 {Movies.Count} 部电影");
+            }
+        }
+        catch (Exception ex)
+        {
+            SearchMessage = $"搜索失败: {ex.Message}";
+            Movies = new List<TmdbService.MovieSearchResult>();
+            _logger?.LogError(ex, $"搜索失败: {SearchQuery}");
         }
     }
 

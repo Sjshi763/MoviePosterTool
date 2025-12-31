@@ -13,21 +13,22 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <Grid ColumnDefinitions="300, *" RowDefinitions="Auto, 8*, *">
+  <Grid ColumnDefinitions="300, *" RowDefinitions="Auto, Auto, 8*, *">
     <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="10" Spacing="10">
       <TextBox Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="搜索电影..." Width="200"/>
       <Button Command="{Binding SearchCommand}" Content="搜索" Width="60"/>
     </StackPanel>
-    <ListBox Grid.Row="1" Grid.Column="0" ItemsSource="{Binding Movies}" SelectedItem="{Binding SelectedMovie}" Margin="10">
+    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding SearchMessage}" Margin="10" Foreground="Gray" TextWrapping="Wrap"/>
+    <ListBox Grid.Row="2" Grid.Column="0" ItemsSource="{Binding Movies}" SelectedItem="{Binding SelectedMovie}" Margin="10">
     <ListBox.ItemTemplate>
         <DataTemplate x:DataType="services:TmdbService+MovieSearchResult">
           <TextBlock Text="{Binding Title}" Margin="5"/>
         </DataTemplate>
     </ListBox.ItemTemplate>
     </ListBox>
-    <Image Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Source="{Binding SelectedMovieDetail.PosterLocalPath}" Stretch="Uniform" Margin="10"/>
+    <Image Grid.Row="2" Grid.Column="1" Source="{Binding SelectedMovieDetail.PosterLocalPath}" Stretch="Uniform" Margin="10"/>
 
-    <ListBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ItemsSource="{Binding WatchedMovies}" Margin="10">
+    <ListBox Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" ItemsSource="{Binding WatchedMovies}" Margin="10">
         <ListBox.ItemTemplate>
             <DataTemplate>
                 <TextBlock Text="{Binding tmdb_id}" Margin="5"/>

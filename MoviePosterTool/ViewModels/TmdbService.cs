@@ -26,17 +26,39 @@ namespace MoviePosterTool.Services
         _apiKey = apiKey;
     }
 
-        public async Task<List<MovieSearchResult>> SearchMoviesAsync(string query)
+    public async Task<List<MovieSearchResult>> SearchMoviesAsync(string query)
+    {
+        try
         {
-            var response = await _httpClient.GetAsync(
-                $"{BaseUrl}/search/movie?api_key={_apiKey}&query={Uri.EscapeDataString(query)}"
-            );
-            response.EnsureSuccessStatusCode();
+            if (string.IsNullOrWhiteSpace(_apiKey))
+            {
+                throw new Exception("API密钥为空，请检查配置文件");
+            }
+
+            var url = $"{BaseUrl}/search/movie?api_key={_apiKey}&query={Uri.EscapeDataString(query)}&language=zh-CN";
+            var response = await _httpClient.GetAsync(url);
             
             var json = await response.Content.ReadAsStringAsync();
-            var result = JsonSerializer.Deserialize<SearchResponse>(json) ?? new SearchResponse();
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception($"API请求失败: {response.StatusCode} - {json}");
+            }
+            
+            var result = JsonSerializer.Deserialize<SearchResponse>(json);
+            
+            if (result?.Results == null || result.Results.Count == 0)
+            {
+                return new List<MovieSearchResult>();
+            }
+            
             return result.Results;
         }
+        catch (Exception ex)
+        {
+            throw new Exception($"搜索电影时出错: {ex.Message}", ex);
+        }
+    }
 
         public async Task<MovieDetail> GetMovieDetailsAsync(int movieId)
         {
