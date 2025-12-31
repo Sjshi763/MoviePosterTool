@@ -18,7 +18,8 @@ public record ConfigSetting(string language, string api_key);
 
 public record AppConfig(
     ConfigSetting setting,
-    List<MovieDetailList> Film_and_television
+    List<MovieDetailList> Film_and_television,
+    List<MovieDetailItem> WatchedMovies
 );
 
 public static class DataService
@@ -30,14 +31,15 @@ public static class DataService
 
     public static async Task<AppConfig> LoadConfigAsync()
     {
-        if (!File.Exists(ConfigPath)) return new AppConfig(
+if (!File.Exists(ConfigPath)) return new AppConfig(
             new ConfigSetting("zh-CN", "主人的TMDB密钥喵"),
-            new List<MovieDetailList>()
+            new List<MovieDetailList>(),
+            new List<MovieDetailItem>()
         );
         
         await using var stream = File.OpenRead(ConfigPath);
         return await JsonSerializer.DeserializeAsync<AppConfig>(stream) 
-            ?? new AppConfig(new ConfigSetting("zh-CN", "主人的TMDB密钥喵"), new List<MovieDetailList>());
+?? new AppConfig(new ConfigSetting("zh-CN", "主人的TMDB密钥喵"), new List<MovieDetailList>(), new List<MovieDetailItem>());
     }
 
     public static async Task SaveConfigAsync(AppConfig config)
@@ -50,11 +52,13 @@ public static class DataService
 public partial class MainViewModel : ViewModelBase
 {
     private readonly TmdbService _tmdbService;
+    private AppConfig _config;
 
-    public MainViewModel()
+public MainViewModel()
     {
-        var config = DataService.LoadConfigAsync().Result;
+        _config = DataService.LoadConfigAsync().Result;
         _tmdbService = new TmdbService();
+        WatchedMovies = new List<MovieDetailItem>(_config.WatchedMovies);
     }
 
     [ObservableProperty]
@@ -66,23 +70,32 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private TmdbService.MovieSearchResult? _selectedMovie;
 
-    [ObservableProperty]
+[ObservableProperty]
     private TmdbService.MovieDetail? _selectedMovieDetail;
 
+[ObservableProperty]
+    private List<MovieDetailItem> _watchedMovies = new();
+
     [RelayCommand]
+    private async Task AddToWatched(TmdbService.MovieSearchResult movie)
+    {
+        if (movie == null) return;
+
+        var item = new MovieDetailItem(movie.Id.ToString(), DateTime.Now.ToString("yyyy-MM-dd"));
+        if (!_config.WatchedMovies.Contains(item))
+        {
+            _config.WatchedMovies.Add(item);
+            WatchedMovies = new List<MovieDetailItem>(_config.WatchedMovies);
+            await DataService.SaveConfigAsync(_config);
+        }
+    }
+
+[RelayCommand]
     private async Task Search()
     {
         if (!string.IsNullOrWhiteSpace(SearchQuery))
         {
             Movies = await _tmdbService.SearchMoviesAsync(SearchQuery);
-        }
-    }
-
-    partial void OnSelectedMovieChanged(TmdbService.MovieSearchResult? oldValue, TmdbService.MovieSearchResult? newValue)
-    {
-        if (newValue != null)
-        {
-            _ = LoadMovieDetailAsync(newValue.Id);
         }
     }
 

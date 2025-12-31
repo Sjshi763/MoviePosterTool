@@ -13,7 +13,7 @@
     <vm:MainViewModel />
   </Design.DataContext>
 
-  <Grid ColumnDefinitions="300, *" RowDefinitions="Auto, *">
+  <Grid ColumnDefinitions="300, *" RowDefinitions="Auto, 8*, *">
     <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="搜索电影..." Margin="10"/>
     <ListBox Grid.Row="1" Grid.Column="0" ItemsSource="{Binding Movies}" SelectedItem="{Binding SelectedMovie}" Margin="10">
     <ListBox.ItemTemplate>
@@ -23,5 +23,13 @@
     </ListBox.ItemTemplate>
     </ListBox>
     <Image Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Source="{Binding SelectedMovieDetail.PosterLocalPath}" Stretch="Uniform" Margin="10"/>
+
+    <ListBox Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ItemsSource="{Binding WatchedMovies}" Margin="10">
+        <ListBox.ItemTemplate>
+            <DataTemplate>
+                <TextBlock Text="{Binding tmdb_id}" Margin="5"/>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+    </ListBox>
   </Grid>
 </UserControl>
