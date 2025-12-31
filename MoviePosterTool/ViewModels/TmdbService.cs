@@ -9,26 +9,27 @@ namespace MoviePosterTool.Services
 {
     public class TmdbService
     {
-        private readonly HttpClient _httpClient;
-        private static string ApiKey = "主人的TMDB密钥喵";
+    private readonly HttpClient _httpClient;
         private const string BaseUrl = "https://api.themoviedb.org/3";
         private readonly string _cacheDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "MoviePosterTool", "Posters"
         );
+        private string _apiKey;
 
-    public TmdbService()
+    public TmdbService(string apiKey)
     {
         var handler = new HttpClientHandler();
         // 移除代理相关逻辑，因为配置中不再包含 ProxyUrl
         _httpClient = new HttpClient(handler);
         Directory.CreateDirectory(_cacheDir); // 运行时创建缓存目录（符合"不创建项目文件夹"要求）
+        _apiKey = apiKey;
     }
 
         public async Task<List<MovieSearchResult>> SearchMoviesAsync(string query)
         {
             var response = await _httpClient.GetAsync(
-                $"{BaseUrl}/search/movie?api_key={ApiKey}&query={Uri.EscapeDataString(query)}"
+                $"{BaseUrl}/search/movie?api_key={_apiKey}&query={Uri.EscapeDataString(query)}"
             );
             response.EnsureSuccessStatusCode();
             
@@ -40,7 +41,7 @@ namespace MoviePosterTool.Services
         public async Task<MovieDetail> GetMovieDetailsAsync(int movieId)
         {
             var response = await _httpClient.GetAsync(
-                $"{BaseUrl}/movie/{movieId}?api_key={ApiKey}"
+                $"{BaseUrl}/movie/{movieId}?api_key={_apiKey}"
             );
             response.EnsureSuccessStatusCode();
             

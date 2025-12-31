@@ -32,7 +32,7 @@ public static class DataService
     public static async Task<AppConfig> LoadConfigAsync()
     {
 if (!File.Exists(ConfigPath)) return new AppConfig(
-            new ConfigSetting("zh-CN", "主人的TMDB密钥喵"),
+            new ConfigSetting("zh-CN", ""),
             new List<MovieDetailList>(),
             new List<MovieDetailItem>()
         );
@@ -57,7 +57,7 @@ public partial class MainViewModel : ViewModelBase
 public MainViewModel()
     {
         _config = DataService.LoadConfigAsync().Result;
-        _tmdbService = new TmdbService();
+        _tmdbService = new TmdbService(_config.setting.api_key);
         WatchedMovies = new List<MovieDetailItem>(_config.WatchedMovies);
     }
 
