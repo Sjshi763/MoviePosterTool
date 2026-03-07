@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 namespace MoviePosterTool.ViewModels
@@ -12,12 +13,54 @@ namespace MoviePosterTool.ViewModels
         private const string AppName = "MoviePosterTool";
 
         /// <summary>
+        /// 获取应用基础目录（可执行文件所在目录）
+        /// </summary>
+        public static string GetBaseDirectory()
+        {
+            var entryAssembly = Assembly.GetEntryAssembly();
+            if (entryAssembly != null)
+            {
+                var basePath = Path.GetDirectoryName(entryAssembly.Location);
+                if (!string.IsNullOrEmpty(basePath))
+                {
+                    return basePath;
+                }
+            }
+            return AppContext.BaseDirectory;
+        }
+
+        /// <summary>
+        /// 检查是否在 Windows MSI 默认安装位置
+        /// </summary>
+        private static bool IsMsiInstalledOnWindows()
+        {
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                return false;
+            }
+
+            var localAppDataPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                AppName);
+
+            var baseDir = GetBaseDirectory();
+
+            // 检查基础目录是否在 MSI 默认安装路径下
+            return baseDir.StartsWith(localAppDataPath, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         /// 获取应用数据目录（跨平台）
         /// </summary>
         public static string GetAppDataPath()
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
+                // 如果不是 MSI 安装的默认位置，使用相对路径
+                if (!IsMsiInstalledOnWindows())
+                {
+                    return Path.Combine(GetBaseDirectory(), AppName);
+                }
                 return Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     AppName);
@@ -49,6 +92,11 @@ namespace MoviePosterTool.ViewModels
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
+                // 如果不是 MSI 安装的默认位置，使用相对路径 ./Logs
+                if (!IsMsiInstalledOnWindows())
+                {
+                    return Path.Combine(GetBaseDirectory(), "Logs");
+                }
                 return Path.Combine(GetAppDataPath(), "Logs");
             }
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
@@ -73,6 +121,11 @@ namespace MoviePosterTool.ViewModels
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
+                // 如果不是 MSI 安装的默认位置，使用相对路径 ./Cache
+                if (!IsMsiInstalledOnWindows())
+                {
+                    return Path.Combine(GetBaseDirectory(), "Cache");
+                }
                 return Path.Combine(GetAppDataPath(), "Cache");
             }
             else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
