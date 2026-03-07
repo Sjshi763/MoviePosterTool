@@ -23,10 +23,14 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // 初始化日志服务（在主窗口渲染后）
+        var loggingService = LoggingService.Instance;
+
         // 创建服务集合
         var services = new ServiceCollection();
         
-        // 添加基本的日志记录服务（不添加具体提供者，让日志系统使用默认配置）
+        // 添加日志服务
+        services.AddSingleton(loggingService.LoggerFactory);
         services.AddLogging();
         
         // 构建服务提供者
